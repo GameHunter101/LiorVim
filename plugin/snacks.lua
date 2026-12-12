@@ -10,9 +10,9 @@ require("snacks").setup({
     quickfile = {
         enabled = true
     },
-    image = {
+    --[[ image = {
         enabled = true
-    },
+    }, ]]
     picker = {
         enabled = true,
     }

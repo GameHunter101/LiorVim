@@ -108,6 +108,7 @@ hl("Constant", { fg = colors.accent })
 hl("Special", { fg = colors.magenta })
 hl("Todo", { fg = colors.bg, bg = colors.yellow, bold = true })
 hl("Error", { fg = colors.red, bold = true })
+hl("SpellBad", {fg=colors.red, underline = true})
 
 -- Treesitter & LSP
 hl("@keyword", { fg = colors.magenta, bold = true })

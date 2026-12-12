@@ -98,8 +98,16 @@ require("lazyload").on_vim_enter(function()
     vim.lsp.config("clangd", {
         cmd = {
             "clangd",
-            "--fallback-style=chromium"
+            "--background-index",
+            "--clang-tidy",
+            "--header-insertion=iwyu",
+            "--completion-style=detailed",
+            "--function-arg-placeholders",
+            "--fallback-style=llvm",
         },
+        --[[ init_options = {
+            fallbackFlags = { "-std=c++20" }
+        }, ]]
         filetypes = { "c", "cpp", "objc", "objcpp", "cuda" }
     })
 
