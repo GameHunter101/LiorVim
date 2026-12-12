@@ -12,34 +12,18 @@ opt.tabstop = 4
 opt.softtabstop = 4
 opt.shiftwidth = 4
 opt.expandtab = true
-opt.ignorecase = true
 opt.smartcase = true
 opt.wrap = false
 opt.hlsearch = true
 
 opt.termguicolors = true
 opt.signcolumn = "yes"
-opt.updatetime = 50
+opt.updatetime = 1000
 opt.fillchars = {
-    eob = " ",
+  eob = " ",
 }
-opt.cursorline = true
-opt.background = "dark"
-opt.scrolloff = 10
-opt.autocomplete = false
-opt.completeopt = "menu,menuone,noselect,popup"
-opt.splitbelow = true
-opt.splitright = true
-opt.winborder = "rounded"
-
-if vim.fn.has("termguicolors") then
-  vim.opt.termguicolors = true
-end
-
-opt.cmdheight = 0
-opt.laststatus = 2
-
-opt.matchpairs:append({"<:>", "$:$"})
+opt.laststatus = 3
+opt.winbar = "%=%m %f"
 
 vim.cmd("packadd nvim.undotree")
 vim.cmd("packadd cfilter")

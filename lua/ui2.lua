@@ -1,91 +1,12 @@
---[[ All credits for this file go to `https://www.reddit.com/r/neovim/comments/1shj1jn/routing_and_filtering_messages_via_type_and_kind/` ]]
-local ui2 = require 'vim._core.ui2'
-local msgs = require 'vim._core.ui2.messages'
+vim.opt.messagesopt:append("timeout:4000")
+require("vim._core.ui2").enable()
+--[[local ui2 = require('vim._core.ui2')
+local msgs = require('vim._core.ui2.messages')
 
--- ── Config ──────────────────────────────────────────────────────────
-
-local IGNORED_KINDS = {
-    bufwrite = true,
-    [''] = true,
-    empty = true,
-    progress = true,
-}
-
-local SKIP_PATTERNS = {
-    '%d+L, %d+B',
-    '; after #%d+',
-    '; before #%d+',
-    '%d fewer lines',
-    '%d more lines',
-    '%d lines yanked',
-}
-
-local KIND_TITLES = {
-    emsg = { '  Error', 'ErrorMsg' },
-    echoerr = { '  Error', 'ErrorMsg' },
-    lua_error = { '  Error', 'ErrorMsg' },
-    rpc_error = { '  Error', 'ErrorMsg' },
-    wmsg = { '  Warning', 'WarningMsg' },
-    echo = { '  Info', 'Normal' },
-    echomsg = { '  Info', 'Normal' },
-    lua_print = { '  Print', 'Normal' },
-    search_cmd = { '  Search', 'Normal' },
-    search_count = { '  Search', 'Normal' },
-    undo = { '  Undo', 'Normal' },
-    shell_out = { '  Shell', 'Normal' },
-    shell_err = { '  Shell', 'ErrorMsg' },
-    shell_cmd = { '  Shell', 'Normal' },
-    quickfix = { '  Quickfix', 'Normal' },
-    progress = { '  Progress', 'Normal' },
-    typed_cmd = { '  Command', 'Normal' },
-    list_cmd = { '  List', 'Normal' },
-    verbose = { '  Verbose', 'Comment' },
-}
-
--- ── State ────────────────────────────────────────────────────────────
-
-local last_title = nil
-local last_hl = 'Normal'
-
--- ── Helpers ─────────────────────────────────────────────────────────
-
-local function content_to_text(content)
-    if type(content) ~= 'table' then
-        return tostring(content or '')
-    end
-    local parts = {}
-    for _, chunk in ipairs(content) do
-        if type(chunk) == 'table' and chunk[2] then
-            parts[#parts + 1] = chunk[2]
-        end
-    end
-    return table.concat(parts)
-end
-
-local function should_skip(kind, content)
-    if IGNORED_KINDS[kind] then
-        return true
-    end
-    local text = content_to_text(content)
-    for _, pat in ipairs(SKIP_PATTERNS) do
-        if text:find(pat) then
-            return true
-        end
-    end
-    return false
-end
-
-local function resolve_title(kind, content)
-    local entry = KIND_TITLES[kind]
-    if entry then
-        return entry[1], entry[2]
-    end
-    local text = vim.trim(content_to_text(content)):gsub('\n.*', '')
-    if #text > 40 then
-        text = text:sub(1, 37) .. '…'
-    end
-    return text ~= '' and (' ' .. text .. ' ') or '  Message ', 'Normal'
-end
+ui2.enable({
+    enable = true,
+    targets = "dialog",
+})
 
 local function override_msg_win()
     local win = ui2.wins and ui2.wins.msg
@@ -145,57 +66,14 @@ local function override_dialog_win()
     })
 end
 
--- ── ui2 enable ──────────────────────────────────────────────────────
-
-ui2.enable {
-    enable = true,
-    msg = {
-        targets = {
-            [''] = 'msg',
-            empty = 'msg',
-            bufwrite = 'msg',
-            echo = 'msg',
-            echomsg = 'msg',
-            shell_ret = 'msg',
-            undo = 'msg',
-            wmsg = 'msg',
-            completion = 'msg',
-            confirm = 'dialog',
-            confirm_sub = 'dialog',
-            echoerr = 'msg',
-            emsg = 'msg',
-            list_cmd = 'msg',
-            lua_error = 'msg',
-            lua_print = 'msg',
-            progress = 'msg',
-            quickfix = 'msg',
-            rpc_error = 'msg',
-            search_cmd = 'msg',
-            search_count = 'msg',
-            shell_cmd = 'msg',
-            shell_err = 'msg',
-            shell_out = 'msg',
-            typed_cmd = 'msg',
-            verbose = 'pager',
-            wildlist = 'msg',
-        },
-        cmd = { height = 0.5 },
-        dialog = { height = 0.5 },
-        msg = { height = 0.5, timeout = 2000 },
-        pager = { height = 0.8 },
-    },
-}
-
--- ── Wrap set_pos: the single source of truth for msg window placement ─
-
 local orig_set_pos = msgs.set_pos
-
 msgs.set_pos = function(tgt)
     orig_set_pos(tgt)
     if tgt == 'msg' or tgt == nil then
         override_msg_win()
         return
     end
+
     if tgt == 'pager' then
         override_pager_win()
         return
@@ -204,33 +82,4 @@ msgs.set_pos = function(tgt)
     if tgt == 'dialog' then
         override_dialog_win()
     end
-end
-
--- ── Wrap msg_show: filtering + title tracking ─────────────────────────
-
-local orig_show_msg = msgs.show_msg
-msgs.show_msg = function(tgt, kind, content, replace_last, append, id)
-    -- local debug_chunk = { 0, ('[%s:%s] '):format(tgt, kind), 0 }
-    -- local debug_content = { debug_chunk }
-    -- for _, chunk in ipairs(content) do
-    --     debug_content[#debug_content + 1] = chunk
-    -- end
-    if tgt == 'msg' then
-        local text = content_to_text(content)
-        local width = 0
-        for _, line in ipairs(vim.split(text, '\n')) do
-            width = math.max(width, vim.api.nvim_strwidth(line))
-        end
-        local lines = #vim.split(text, '\n')
-        if width > math.floor(vim.o.columns * 0.75) or lines > 20 then
-            vim.schedule(function()
-                -- msgs.show_msg('pager', kind, debug_content, replace_last, append, id)
-                msgs.show_msg('pager', kind, content, replace_last, append, id)
-                msgs.set_pos 'pager'
-            end)
-            return
-        end
-    end
-    -- orig_show_msg(tgt, kind, debug_content, replace_last, append, id)
-    orig_show_msg(tgt, kind, content, replace_last, append, id)
-end
+end]]
