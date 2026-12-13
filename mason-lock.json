@@ -1,0 +1,10 @@
+{
+  "clangd": "23.1.0",
+  "codelldb": "v1.12.3",
+  "lua-language-server": "3.19.2",
+  "markdownlint": "0.50.0",
+  "python-lsp-server": "1.15.0",
+  "tinymist": "v0.15.14",
+  "typescript-language-server": "6.0.2",
+  "wgsl-analyzer": "2026-11-02"
+}

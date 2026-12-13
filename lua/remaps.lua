@@ -7,12 +7,12 @@ map.set("n", "<C-k>", "<C-w>k")
 map.set("n", "<C-x>", "<C-w>q")
 
 map.set("n", "M", "Q")
-map.set("n", "<C-m>", function()
+map.set("n", "<C-c>", function()
   local mc_ns = vim.api.nvim_create_namespace('nvim.multicursor')
   vim.api.nvim_buf_clear_namespace(0, mc_ns, 0, -1)
 end)
 
--- map.set("n", "Q", ":bd!<cr>")
+map.set("n", "Q", ":bd!<cr>")
 
 -- Remaps from ThePrimeagen
 map.set("v", "J", ":m '>+1<CR>gv=gv")
