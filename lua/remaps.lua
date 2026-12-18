@@ -41,7 +41,7 @@ map.set("n", "<leader>h", "<cmd>noh<CR>")
 map.set("t", "<C-a>", "<C-\\><C-n>")
 
 map.set({"n", "v"}, "<a-y>", '"+y')
-map.set({"n", "v"}, "<a-p>", '"+p')
+map.set({"n", "v", "i"}, "<a-p>", '"+p')
 
 
 map.set("n", "<leader>u", require("undotree").open)

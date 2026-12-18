@@ -19,7 +19,10 @@ vim.async.run(function()
         }, ]]
         picker = {
             enabled = true,
-        }
+        },
+        notifier = {
+            enabled = true,
+        },
     })
 
     vim.keymap.set("n", "<leader>fa", Snacks.picker.files)
